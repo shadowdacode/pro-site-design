@@ -1,0 +1,16 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Env and secrets
+.env
+.env.*
+
+# Build output and packages
+*.skill
+*.zip
+node_modules/
+dist/
