@@ -24,9 +24,12 @@ Last checked: 2026-12-06. Assumes the current shadcn stack: Tailwind CSS v4 (the
 | Dashboard layouts, page sections, templates to start from | Watermelon UI | `npx shadcn@latest add @watermelon/<item>` | Final design without re-theming | Yes |
 | One showpiece effect on a marketing page: marquee, number ticker, subtle border beam | Magic UI | `npx shadcn@latest add @magicui/<item>` | Apps; more than one effect per page | Free core; Pro is paid |
 | Anything not above, searched in one place | 21st.dev | `npx shadcn@latest add https://21st.dev/r/<author>/<item>` | Installing without reading the code | Mostly free |
+| Live, interactive 3D: a product you can rotate, a scene that reacts to scroll | React Three Fiber + drei | `npm i three @react-three/fiber @react-three/drei` (fiber v9+ for React 19, v8 for React 18; match the major) | Decorative heroes (use a still image from 3d-visual.md); pages that must load fast on mobile | Yes (MIT) |
 | Timelines, SVG morph, text splitting, scroll sequences (only if Motion can't) | Anime.js v4 | `npm i animejs`, then import only the modules you need | Simple hover or fade effects | Yes |
 | Glow, beams, sparkles, spotlight effects | Aceternity UI (`@aceternity`) | Only if the user explicitly asks | Default use; these effects are now AI tells | Free core; Pro is paid |
 | Apps that need a full styled kit instead of shadcn | Mantine or MUI | Follow the library docs | Mixing with shadcn in one project | Yes |
+
+**3D note:** use React Three Fiber only when interaction is the point. Read the official R3F and drei docs only for the feature being built, never the whole repo. Lazy-load the `<Canvas>`, keep a still image as the fallback, and pause animation under `prefers-reduced-motion`.
 
 ## After installing
 
