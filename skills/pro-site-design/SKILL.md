@@ -1,77 +1,79 @@
 ---
 name: pro-site-design
-description: Build or redesign a website so it looks intentionally designed, not AI-generic. Runs a fixed process (brief, references, design.md rules, optional palette-matched 3D visual, need-based components, AI-tells audit, quality checks). Use when the user runs /pro-site-design or asks to make a site look premium, professional, "Awwwards level" or "less vibecoded".
+description: Make a website look intentionally designed instead of AI-generic. Use for /pro-site-design, or when the user wants a landing page, portfolio, product or app site that looks premium or professional, says their site "looks generic", "looks like a template", "looks vibecoded" or "looks AI-made", or asks to redesign or polish a site's look.
 ---
 
 # Pro site design
 
-AI sites look the same because nobody makes decisions: no real content, no references, default fonts, default spacing, library defaults. This skill forces those decisions into files, then builds from them and checks the result.
+AI sites look the same because nobody makes decisions: no real copy, no references, default fonts, default spacing, library defaults. This skill forces those decisions into two files, `content.md` and `design.md`, builds from them, and checks the result.
 
-**Ownership.** This skill owns the process. If a separate taste skill (such as design-taste-frontend) is installed, use it for judgment calls inside steps 2 and 6. When anything conflicts, the user-approved `design.md` wins.
+**Stack.** Written for React + Tailwind CSS v4 + shadcn/ui. On any other stack, still do steps 0-3 and 5-7, skip the component lookup in step 4, and build plain components from `design.md`.
 
-**Roles.** Every step is tagged USER (needs the person) or CLAUDE (you do it). When a USER step's output is missing, ask once in one message, then continue without it and say what that costs. Never fake a USER output: no invented screenshots, testimonials, logos, photos, or a CSS blob pretending to be a 3D render.
+**Roles.** USER steps need the person; CLAUDE steps you do. If a USER output is missing, ask once in one message, then continue without it and say what that costs. Never fake a USER output: no invented copy, testimonials, logos, photos, stats or legal text, and no CSS blob pretending to be an image.
 
-**Terms.** An *AI tell* is a design choice that makes a site look like default AI output (purple gradients, glow orbs, sparkle icons, filler bento grids). *Re-theme* means replacing a component's colors, radius, font and spacing with the values in `design.md`.
+## Pick the mode first
 
-## 0. Brief (CLAUDE asks, USER answers)
+- **New site:** run every step.
+- **Redesign:** first screenshot the current site (step 6 commands) and read its existing theme, Tailwind config and components. Keep its stack, content and anything the user likes. Then run steps 0-7, changing only what the brief asks for.
+- **Small change** (one section or component): skip steps 0-2 and use the existing `design.md` (or the site's current styles). Build the change, then run steps 6-7 on that page only.
 
-Ask for anything missing, in one message:
+## 0. Brief and copy (CLAUDE asks, USER answers, CLAUDE writes)
+
+Ask in one message for what's missing:
 - What the site is, who it's for, and the ONE action a visitor should take.
-- Site type: `marketing` (landing, portfolio, business), `app` (dashboard, tool, platform) or `ai-product` (chat or agent UI). The type decides which component rows apply and whether step 3 runs.
-- Real content: logo, photos, product screenshots, copy. Real content beats decoration.
+- Site type: `marketing` (landing, portfolio, business), `app` (dashboard, tool, platform) or `ai-product` (chat or agent UI).
+- Real content: logo, photos, product screenshots, copy.
 - 3 words for the feel, and 1 thing it must NOT feel like.
+- Optional: links to their past sites (used for the sameness check in step 7).
 
-## 1. References (USER provides, CLAUDE can suggest)
+Then write `content.md`: the brief, the page list, and each page's sections with real headlines, body copy and calls to action. Mark anything you had to draft as `[DRAFT]`. Get the user's OK before designing. Copy decides layout, not the other way round.
 
-Folder: `design-refs/` in the project. One primary reference that sets the feel, plus at most 2 secondary ones for specific parts. 8 to 12 screenshots named by role, e.g. `01-primary-hero.png`, `02-primary-mobile.png`, `05-footer-from-B.png`.
+## 1. References (USER picks, CLAUDE captures)
 
-Where to look:
-- Whole sites: Awwwards (Sites of the Day, Nominees), Minimal Gallery, Scrolltide (a gallery of animated site designs that come with ready prompts).
-- Single parts: Navbar Gallery (menus), Footer Design (footers), The 404s (error pages).
+Ask the user for 1 primary site and up to 2 secondary sites (URLs). Suggest galleries by site type:
+- `marketing`: Awwwards (awwwards.com), Land-book (land-book.com), Minimal Gallery (minimal.gallery)
+- `app` / `ai-product`: SaaSpo (saaspo.com). Take structure from SaaS sites, not their style; that's where the generic SaaS look comes from.
+- Single parts: Navbar Gallery (navbar.gallery), Footer Design (footer.design)
 
-Pick references from the same category as the site. If you can browse, propose 3 to 5 candidates and let the user choose; taste is theirs. Take principles (layout, rhythm, type, color), never logos, text, photos or illustrations. Skip award-site problems: scroll-jacking, hidden navigation, slow loading.
+Capture 3 to 5 viewport screenshots into `design-refs/`, named `primary-hero.png`, `primary-mobile.png`, `alt1-footer.png` and so on:
+`npx playwright screenshot --viewport-size "1440, 900" <url> design-refs/primary-hero.png`
+Take principles (layout, rhythm, type, color), never logos, text, photos or illustrations. Skip award-site problems: scroll-jacking, hidden navigation, slow loading.
 
-## 2. Rules file `design.md` (CLAUDE drafts, USER approves)
+## 2. Design rules (CLAUDE proposes, USER picks)
 
-Read every screenshot and write measurable rules using this skill's `references/design-template.md`. Show it to the user and let them delete what isn't their taste before any code is written.
+1. Read the screenshots and propose **2 distinct directions** in a few lines each: font pair, palette (hex), layout idea, one signature detail. They must differ from each other and from a straight copy of the primary reference.
+2. Once the user picks one, write `design.md` with this skill's `references/design-template.md`.
+3. Write the tokens into the theme once: colors, fonts, radius and shadow as CSS variables in the Tailwind v4 `@theme` block of the global CSS. Every component uses these tokens; never hard-code a hex or px value that `design.md` defines.
 
 ## 3. Signature visual (optional)
 
-Run only when the site type is `marketing` and the feel words fit (calm, luxury, bold, playful...). Skip it for `app` and `ai-product` unless the user asks. A 3D hero on every site becomes the next AI tell.
-
-CLAUDE: follow this skill's `references/3d-visual.md` and write the prompt to `assets/3d-prompt.txt`.
-USER: generates the image and saves it as `assets/hero-3d.avif` (or `.webp`). If an image-generation tool is connected in this session, offer to run it after the user approves the prompt.
+Only for `marketing` sites whose feel words fit, or when the user asks. Follow this skill's `references/3d-visual.md`. Skip it for `app` and `ai-product`.
 
 ## 4. Components (CLAUDE)
 
-Load this skill's `references/components.md` now, not before. For each section, look up the need, pick at most one library, read the code with `npx shadcn@latest view`, install it, then re-theme it to `design.md`. Never browse the catalog websites to shop for components. If no row matches the need, use plain shadcn/ui.
+Load this skill's `references/components.md` now, not before. If there's no `components.json`, run `npx shadcn@latest init` first. For each section: find the need in the table, pick at most one library for that need, read the code with `npx shadcn@latest view`, install it, and make sure it uses the theme tokens. If no row matches, use plain shadcn/ui.
 
 ## 5. Build (CLAUDE)
 
-Keep the build prompt short and point at files:
+1. Read `content.md`, `design.md` and `design-refs/`. Use the primary reference for overall layout and feel, and the others only for the parts their file names say.
+2. Build the hero and navigation, then run step 6 screenshots and step 7 on them before going further.
+3. List every remaining page and state, and build each to the same rules: inner pages, forms with validation and error states, empty, loading and success states, mobile navigation, footer, 404.
+4. Legal pages: if the site collects any data, add Terms and Privacy links to placeholder pages and tell the user they need real policy text. Never write legal text.
+5. Dark mode only if the brief asks for it; then define dark values for every color token.
 
-> Read `design.md` and everything in `design-refs/`. Build [page] for [purpose and audience]. Use `01-primary-*` for overall layout and feel, the other files only for the parts their names say, and `assets/hero-3d.*` if it exists. Use only the colors, fonts, radii and shadows in `design.md`. Content is in `content.md`.
+## 6. Screenshots and quality checks (CLAUDE)
 
-Order: hero and nav first, then check (step 8). Then list EVERY remaining screen and state and build each one to the same rules: inner pages, forms with validation and error states, empty, loading and success states, mobile nav, footer, 404. A polished hero with generic inner pages still reads as AI.
+Build for production first: `npm run build`, then serve it (`npm run start` or `npm run preview`). Lighthouse numbers from a dev server are meaningless.
+- **Screenshots:** viewport shots, not full-page, at `"375, 812"` and `"1440, 900"` for the home page, one inner page, a form and the 404. The first time, run `npx playwright install chromium`. If content fades in on scroll, it will be blank in screenshots: capture with a short Playwright script using `reducedMotion: 'reduce'`, and make sure the site shows content under reduced motion.
+- **Lighthouse:** `npx lighthouse <url> --output html --output-path shots/lighthouse.html`. Targets: 90+ on mobile for performance, accessibility and SEO.
+- **Accessibility:** `npx @axe-core/cli <url>` and fix every serious or critical issue. If it won't launch, use Lighthouse's accessibility report instead.
+- **Manual:** keyboard-only pass (visible focus, logical order), text contrast over images, tap targets of at least 44 px, nothing overflowing at 375 px. Basics: title, meta description, Open Graph image, favicon.
 
-## 6. AI-tells audit (CLAUDE)
+## 7. Review and fix (CLAUDE, max 2 rounds)
 
-Run this skill's `references/ai-tells.md` against the build: remove, make intentional, and add.
+1. Look at the screenshots. Judge them against `design.md`, the feel words and the primary reference's level of quality. Same quality, not a copy: if a page could pass for the reference, change it.
+2. Run this skill's `references/ai-tells.md` audit.
+3. If the user shared past sites, compare. If the new hero reads as the same template, change the layout or type.
+4. Fix the 3 biggest problems, re-shoot, repeat once. Stop after 2 rounds even if targets aren't met.
 
-## 7. Quality floor (CLAUDE, with real commands)
-
-With the dev server running (adjust the URL):
-- Screenshots: `npx playwright screenshot --full-page --viewport-size "375, 812" http://localhost:3000 shots/mobile.png`, then the same at `"768, 1024"` and `"1440, 900"`. The first time, run `npx playwright install chromium`.
-- Performance, accessibility and SEO: `npx lighthouse http://localhost:3000 --output html --output-path shots/lighthouse.html`. Targets: 90+ on mobile for performance, accessibility and SEO.
-- Accessibility details: `npx @axe-core/cli http://localhost:3000`, and fix every serious or critical issue. If it won't launch, use Lighthouse's accessibility report instead.
-- Manual: keyboard-only pass (visible focus, logical order), contrast of text over images and over the 3D visual, tap targets at least 44 px, nothing overflowing at 375 px.
-- Basics: title, meta description, Open Graph image, favicon, Terms and Privacy links if any data is collected.
-
-## 8. Visual check (CLAUDE, max 2 rounds)
-
-1. Look at the screenshots from step 7.
-2. Judge against `design.md`, the brief's feel words, and the overall feel of the primary reference. Don't chase pixel matches: the goal is the same quality, not a copy.
-3. Fix the 3 biggest problems, then re-shoot. Stop after 2 rounds.
-4. If the user shared their past sites, put the new hero next to them. If it reads as the same template, change the layout or type before finishing.
-
-**Done** when: it follows `design.md`, matches the brief's feel, has nothing from the Remove list, passes the step 7 checks, and every screen from step 5 has been built. Report what passed, what's left, and which USER inputs were missing.
+**Report:** what passed, what's still below target and why, which USER inputs were missing, and any `[DRAFT]` copy or placeholder legal pages the user must replace.

@@ -1,38 +1,16 @@
-# Signature 3D visual
+# Signature visual (optional)
 
-One 3D render built from the site's own palette (flowing silk, liquid metal, glass, clay) gives a flat palette depth. Make exactly one visual system and reuse it; don't scatter random 3D objects.
+One image built from the site's own palette gives a flat page depth. Tie it to the brand: an abstract version of the product (a sauce swirl for a pizzeria, a wave for a beach hotel, a vinyl groove for music) beats generic silk or chrome, which is quickly becoming the new purple blob.
 
-## Pick the material from the feel
+**CLAUDE** writes the prompt to `assets/visual-prompt.txt`:
 
-- Calm, luxury, hospitality: silk or fabric folds, soft studio light.
-- Tech, product: liquid metal or chrome, sharper highlights.
-- Clean, health, finance: frosted glass, light refraction.
-- Playful, food, kids: soft clay or rubber, rounded shapes.
-- Best of all: an abstract version of the product itself (a sauce swirl for a pizzeria, a wave for a beach hotel, a vinyl groove for music).
+> Abstract 3D render of [brand-related shape or material] in [60% color name + hex], soft studio light, [30% color + hex] in the shadows, one small highlight of [10% color + hex]. No text, no logos, no people. [16:9 desktop / 9:16 mobile]. Calm empty space on the [left] for a headline.
 
-## Prompt template (write to `assets/3d-prompt.txt`)
+**USER** generates a few options with any image generator (or builds it in Spline or Blender), picks one, and saves it as `assets/hero-visual.avif` plus a mobile crop. If an image-generation tool is connected in this session, offer to run it after the user approves the prompt.
 
-> Abstract 3D render of [material] in [60% color name + hex], soft folds catching studio light, [30% color + hex] in the shadows, one small highlight of [10% color + hex]. Smooth gradients, high detail, no text, no logos, no people. [16:9 for the desktop hero / 9:16 for mobile]. Leave calm empty space on the [left] for a headline.
+**CLAUDE** then:
+- Reads the image and compares its colors with `design.md`. If it drifts but the user likes it, update the color tokens to match the image. Never leave two slightly different shades of one color.
+- Places it in the hero and the Open Graph image only, with a scrim behind any text over it, and re-checks contrast.
+- Ships it as AVIF/WebP, about 300 KB or less, with width and height set and `fetchpriority="high"`. A short muted loop (WebM + MP4, about 2 MB or less, with a poster) only if the brief calls for motion. Live 3D only via the React Three Fiber row in components.md.
 
-Ask for 4 or more options and a separate mobile crop. The user picks.
-
-Other ways to make it: Spline (set material colors to the exact hexes, then export a still, a video or an embed), or Blender / React Three Fiber with drei for full control.
-
-## Color match
-
-- Palette first: put the exact hexes in the prompt, then eyedrop the render and compare.
-- Image first: if a render looks great but drifts in hue, extract its colors and update `design.md` so the UI matches. Never leave two slightly different teals.
-
-## Placement
-
-The hero (beside or behind the headline), at most one section transition, and the Open Graph image. Not on every section. Over text, add a solid or gradient scrim and re-check contrast.
-
-## Delivery
-
-- Default: an AVIF/WebP still, about 300 KB or less at hero size, with width and height set and `fetchpriority="high"`.
-- Motion: a short muted loop (WebM plus MP4, about 2 MB or less, `autoplay muted loop playsinline`, with a poster image), paused under `prefers-reduced-motion`.
-- Live WebGL or a Spline embed only when interaction is the point. Lazy-load it and keep the still as a fallback.
-
-## Trap
-
-A generic purple or rainbow glossy blob unrelated to the brand is itself an AI tell. If no file arrives from the user, ship without the visual. Never draw a CSS blob in its place.
+If no image arrives, ship without it.
